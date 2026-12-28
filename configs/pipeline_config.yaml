@@ -1,0 +1,4 @@
+category_ratio: 0.5
+semantic_ratio: 0.9
+missing_tokens: ["", "NA", "N/A", "null"]
+date_formats: ["%Y-%m-%d", "%d/%m/%Y"]
