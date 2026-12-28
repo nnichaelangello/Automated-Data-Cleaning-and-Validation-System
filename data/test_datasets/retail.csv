@@ -1,0 +1,6 @@
+order,buyer,contact,units,stage
+ORD-101,Ayu Lestari,ayu@example.org,2,paid
+ORD-102,Mira Putri,mira@example.org,1,shipped
+ORD-103,Rio Saputra,rio@example.org,3,paid
+ORD-104,Lina Dewi,lina@example.org,4,shipped
+ORD-105,Dina Sari,,1,paid

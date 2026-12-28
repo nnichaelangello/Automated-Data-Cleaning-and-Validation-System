@@ -1,0 +1,7 @@
+ledger,posted,amount,channel,memo
+0001,2026-12-01,125.50,bank,Payment received from branch
+0002,2026-12-02,-20,card,Refund for cancelled transfer
+0003,2026-12-03,0,bank,Opening balance was verified
+0004,2026-12-04,1.2e3,card,Annual settlement completed today
+0005,2026-12-05,,bank,
+0006,2026-12-06,4.75,card,"Transfer recorded, pending review"
