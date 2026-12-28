@@ -1,81 +1,69 @@
-# Automated Data Cleaning & Validation System
+# Forma Data Studio
 
-Backend Python untuk memeriksa dataset tabular lintas domain. Versi minggu 2 membaca CSV dan menghasilkan metadata per kolom. Laporan membantu membedakan angka, tanggal, kategori, teks, dan nilai campuran sebelum tahap cleaning.
+Automated Data Cleaning & Validation System untuk CadetX Virtual Work Experience Program. Forma memproses CSV lokal melalui profiling, cleaning, validasi berbasis aturan dan deteksi anomali. Aplikasi menyediakan Studio berbasis HTML/CSS/JavaScript dan CLI Python. Keduanya memakai engine yang sama.
 
-## Status Sprint 2
+![Tampilan desktop Forma Data Studio](docs/studio.png)
 
-Profiling sudah mencakup ekstraksi metadata. Cleaning, validation, dan orkestrasi lengkap dijadwalkan pada sprint berikutnya.
+## Mulai di Windows
 
-## Menjalankan di Windows
-
-Dari folder proyek, gunakan Python 3.11 atau lebih baru. Untuk instalasi baru di PowerShell:
+Jalankan dari folder data-quality-pipeline. Untuk instalasi baru gunakan Python 3.11+.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe pipeline.py --studio
 ```
 
-Jalankan contoh dan tes:
+Buka [Forma Data Studio](http://127.0.0.1:8765). Pilih contoh **Logistik** untuk melihat imputasi, penghapusan duplikat dan deteksi anomali dalam satu analisis. Studio juga menerima drag-and-drop CSV UTF-8 hingga 4 MiB. Unduh ZIP untuk menyimpan hasil sebelum menutup server. Studio menyimpan sepuluh analisis terakhir di direktori temporer sesi. Gunakan Ctrl+C untuk menutup server. Opsi `--port` memilih port lain.
+
+Pada Linux/macOS gunakan `.venv/bin/python`. Dalam venv aktif, perintah berikut berlaku di semua platform.
+
+## CLI
+
+```bash
+python pipeline.py --input data/test_datasets/logistics.csv --output outputs/logistics
+python pipeline.py --input data/test_datasets/retail.csv --output outputs/retail --imputation knn
+python pipeline.py --input data/test_datasets/finance.csv --output outputs/finance --with-llm-summary
+python pipeline.py --help
+```
+
+Pilih `--delimiter ";"` untuk CSV bertitik koma dan `--config <file.yaml>` untuk aturan khusus. `--baseline <profiling_report.json>` membandingkan skema dan rata-rata numerik terhadap profil sebelumnya. Gunakan folder output berbeda untuk tiap versi dataset. Folder yang sama akan memperbarui delapan file hasil.
+
+## Arsitektur
+
+```text
+CSV → parser → metadata dan profil → cleaning → validasi → laporan dan CSV
+                       │                │           │
+                       └────────────────┴───────────┴──→ ringkasan statistik / Ollama
+CLI dan Studio memanggil run_pipeline() untuk seluruh alur.
+```
+
+| Keluaran | Isi |
+|---|---|
+| cleaned_data.csv | Data bersih dalam urutan kolom asli |
+| metadata_report.json | Kontrak metadata yang digunakan sejak Sprint 2 |
+| profiling_report.json | Kardinalitas, konsistensi tipe, distribusi, korelasi, potensi PII, dan skor awal |
+| profiling.png | Peta missing value, boxplot dan heatmap korelasi |
+| cleaning_log.json | Skor sebelum/sesudah, hitungan perubahan, duplikat dan kandidat fuzzy |
+| features.csv | Fitur turunan untuk analisis numerik, kategori, dan tanggal |
+| validation_report.json | Skema, aturan yang dilanggar, skor anomali, drift, dan skor kesehatan |
+| summary.json | Ringkasan bahasa Indonesia dan narasi Ollama bila aktif |
+
+## Docker
 
 ```powershell
-.\.venv\Scripts\python.exe pipeline.py --input data/test_datasets/healthcare.csv --output outputs/healthcare
-.\.venv\Scripts\python.exe -m pytest -q
+docker build -t forma-data .
+docker run --rm -p 127.0.0.1:8765:8765 forma-data
+docker run --rm -v "${PWD}/outputs:/app/outputs" forma-data --input data/test_datasets/logistics.csv --output outputs/docker
 ```
 
-Pada Linux/macOS, gunakan .venv/bin/python. Setiap proses sukses menulis metadata_report.json ke folder output. Pilih folder berbeda untuk menyimpan beberapa laporan. Opsi --delimiter ";" membaca CSV dengan pemisah titik koma. Opsi --config memilih file YAML lain.
+## Verifikasi dan demo
 
-## Struktur proyek
-
-- data/test_datasets menyimpan CSV sintetis untuk finance, retail, dan healthcare.
-- src/profiling berisi inferensi dan parser CSV. pipeline.py menyediakan CLI.
-- configs menyimpan pengaturan inferensi. tests memeriksa perilaku melalui API dan CLI.
-- src/cleaning, src/validation, src/orchestrator dan src/llm_interpreter disediakan untuk sprint berikutnya.
-
-[Desain, eksplorasi dataset, dan backlog](docs/fondasi.md) · [Kontrak fungsi dan interpretasi laporan](docs/metadata.md)
-
-## Docker dasar
-
-```powershell
-docker build -t data-quality-pipeline .
-docker run --rm -v "${PWD}/outputs:/app/outputs" data-quality-pipeline --input data/test_datasets/finance.csv --output outputs/finance
+```bash
+python -m pytest -q
+python -m evaluation.run
 ```
 
-## 📌 Tentang Proyek
+Evaluasi menghasilkan laporan lima domain, confusion matrix, precision, recall, F1, ROC-AUC, dan grafik ROC di `outputs/evaluation`. Untuk uji browser, pasang `requirements-dev.txt`, jalankan Studio, lalu `python tests/browser_smoke.py` dengan Google Chrome terpasang. GitHub Actions menjalankan pytest dan smoke test Docker pada push dan pull request. Git LFS dikonfigurasi untuk CSV di `data/raw`; jalankan `git lfs install` sebelum menambahkan data mentah yang memang akan dibagikan.
 
-Proyek ini membangun sebuah **data gatekeeper** otomatis: sistem yang menganalisis struktur dan kualitas dataset mentah, membersihkannya dari nilai hilang, duplikasi, dan format tidak konsisten, lalu memvalidasinya menggunakan kombinasi rule-based logic dan model machine learning. Seluruh proses terintegrasi dalam satu pipeline end-to-end yang dapat dijalankan dengan satu perintah.
-
-Berbeda dari implementasi standar, proyek ini dirancang dengan dua prinsip utama:
-
-- **Adaptif & fleksibel** — bekerja pada dataset dari domain apa pun (finance, retail, healthcare, dll.) tanpa perlu mengubah kode.
-- **Dilengkapi lapisan LLM** — menerjemahkan hasil teknis (profiling, cleaning log, validation report) menjadi insight berbahasa natural yang mudah dipahami.
-
-Dikerjakan secara individu (solo) dalam durasi **4 bulan**.
-
-## 🧩 Arsitektur Singkat
-
-```
-Dataset Mentah
-     │
-     ▼
-[ Modul 1: Profiling ] ──▶ profiling_report.json
-     │
-     ▼
-[ Modul 2: Cleaning ] ──▶ cleaned_data.csv + cleaning_log.json
-     │
-     ▼
-[ Modul 3: Validation ] ──▶ validation_report.json
-     │
-     ▼
-[ Modul 4: Orchestrator / CLI / Docker ]
-     │
-     ▼
-Output akhir: dataset bersih + laporan + insight (LLM)
-```
-
-## Rencana tech stack
-
-Python · pandas · scikit-learn · PyOD · PyYAML · pytest · Docker · GitHub Actions · LLM API (Anthropic/OpenAI/Ollama)
-
-## Program
-
-Proyek pembelajaran — CadetX Virtual Work Experience Program.
+[Presentasi PDF](docs/forma-demo.pdf) · [Presentasi interaktif](docs/presentasi.html) · [JSON Schema profil](docs/profiling.schema.json) · [Kontrak engine dan konfigurasi](docs/engine.md) · [Skenario demo dan interpretasi evaluasi](docs/demo.md) · [API metadata](docs/metadata.md) · [Desain awal dan eksplorasi](docs/fondasi.md)

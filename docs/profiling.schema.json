@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Profiling report",
+  "type": "object",
+  "required": [
+    "rows",
+    "columns",
+    "quality",
+    "correlations"
+  ],
+  "properties": {
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "semantic",
+          "missing",
+          "type_counts",
+          "unique",
+          "consistency",
+          "potential_pii",
+          "flags",
+          "statistics"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "numeric",
+              "categorical",
+              "date",
+              "text",
+              "mixed",
+              "empty"
+            ]
+          },
+          "semantic": {
+            "enum": [
+              null,
+              "email",
+              "id",
+              "name"
+            ]
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "unique": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consistency": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "potential_pii": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "email",
+                "id",
+                "name"
+              ]
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "statistics": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "score",
+        "missing",
+        "duplicates",
+        "rows"
+      ],
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "correlations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

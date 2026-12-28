@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forma Data Studio | Demo CadetX</title>
+    <link rel="stylesheet" href="../web/studio.css" />
+    <link rel="stylesheet" href="presentasi.css" />
+  </head>
+  <body>
+    <nav aria-label="Bagian presentasi">
+      <a href="#forma">Forma</a><a href="#profil">Profil</a
+      ><a href="#cleaning">Cleaning</a> <a href="#validasi">Validasi</a
+      ><a href="#evaluasi">Evaluasi</a><a href="#demo">Demo</a>
+    </nav>
+    <section id="forma" class="cover">
+      <div>
+        <p class="kicker">CadetX Virtual Work Experience Program</p>
+        <h1>Forma<br />Data Studio</h1>
+        <p>Profiling, pembersihan, dan validasi CSV lokal.</p>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="sheets"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+    <section id="profil">
+      <p class="kicker">Profiling</p>
+      <h2>Lima domain, satu pipeline</h2>
+      <p>
+        Engine membaca nilai setiap kolom untuk membedakan tanggal, angka,
+        kategori, teks, dan tipe campuran.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset sintetis</th>
+            <th>Temuan awal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Keuangan</td>
+            <td>Kode ledger memiliki nol awal. Satu nilai transaksi kosong.</td>
+          </tr>
+          <tr>
+            <td>Retail</td>
+            <td>Satu kontak email kosong.</td>
+          </tr>
+          <tr>
+            <td>Kesehatan</td>
+            <td>
+              Kolom pengukuran mencampur lima angka, satu teks, dan satu sel
+              kosong.
+            </td>
+          </tr>
+          <tr>
+            <td>Logistik</td>
+            <td>Ada satu pengiriman ganda dan satu jarak kosong.</td>
+          </tr>
+          <tr>
+            <td>Pendidikan</td>
+            <td>Satu record pendaftaran terulang.</td>
+          </tr>
+        </tbody>
+      </table>
+      <small>Sumber: lima CSV sintetis di data/test_datasets.</small>
+    </section>
+    <section id="cleaning">
+      <p class="kicker">Cleaning</p>
+      <h2>Satu pengiriman ganda dihapus</h2>
+      <div class="stat">14 → 13</div>
+      <p>
+        Record sumber ke-13 mengulang record ke-5. Pipeline juga mengisi satu
+        jarak dengan median dan menyeragamkan kapitalisasi satu nama hub.
+      </p>
+      <p>
+        Skor kelengkapan dan keunikan naik dari 91,53 menjadi 100. Log menyimpan
+        tindakan per kolom agar pengguna dapat menelusuri perubahan.
+      </p>
+      <small>Sumber: cleaning_log.json, evaluasi Logistik.</small>
+    </section>
+    <section id="validasi">
+      <p class="kicker">Validasi</p>
+      <h2>Pengiriman ekstrem tetap terlihat</h2>
+      <div class="stat">
+        900 <span>jarak</span> &nbsp; 800 <span>waktu</span>
+      </div>
+      <p>
+        Record hasil ke-12 melewati pagar IQR pada kedua kolom. Nilai tetap
+        tersedia dalam CSV bersih untuk diperiksa bersama bukti pengiriman.
+      </p>
+      <p>
+        Validasi menggabungkan aturan, Isolation Forest, Local Outlier Factor
+        dan galat rekonstruksi autoencoder. Ringkasan menjelaskan jumlah temuan
+        dalam bahasa Indonesia.
+      </p>
+      <small
+        >Sumber: validation_report.json dan cleaned_data.csv, evaluasi Logistik.
+        Satuan tidak dicantumkan dalam fixture.</small
+      >
+    </section>
+    <section id="evaluasi">
+      <p class="kicker">Evaluasi</p>
+      <h2>Delapan anomali sintetis terdeteksi</h2>
+      <p>
+        Dari 168 record berlabel, model juga menandai sembilan record normal.
+        Pengguna perlu meninjau alarm sebelum mengambil tindakan.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Metrik anomali</th>
+            <th>Nilai</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Precision</td>
+            <td>0,471</td>
+          </tr>
+          <tr>
+            <td>Recall</td>
+            <td>1,000</td>
+          </tr>
+          <tr>
+            <td>F1</td>
+            <td>0,640</td>
+          </tr>
+          <tr>
+            <td>ROC-AUC</td>
+            <td>0,767</td>
+          </tr>
+        </tbody>
+      </table>
+      <small>Sumber: evaluation.run, fixture sintetis dengan seed 42.</small>
+    </section>
+    <section id="demo">
+      <p class="kicker">Demo langsung</p>
+      <h2>Periksa hasil di Studio</h2>
+      <ol>
+        <li>Pilih contoh Logistik atau unggah CSV.</li>
+        <li>Buka Data bersih dan cocokkan barisnya dengan log perubahan.</li>
+        <li>
+          Buka Validasi untuk melihat temuan per record dan model yang
+          menandainya.
+        </li>
+        <li>Unduh ZIP untuk menyimpan delapan keluaran pipeline.</li>
+      </ol>
+      <a class="primary" href="http://127.0.0.1:8765">Buka Studio lokal →</a>
+    </section>
+  </body>
+</html>

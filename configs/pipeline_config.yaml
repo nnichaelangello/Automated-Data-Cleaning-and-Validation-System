@@ -2,3 +2,17 @@ category_ratio: 0.5
 semantic_ratio: 0.9
 missing_tokens: ["", "NA", "N/A", "null"]
 date_formats: ["%Y-%m-%d", "%d/%m/%Y"]
+cleaning:
+  imputation: median
+  deduplicate: true
+  fill_categories: true
+  similarity: 0.95
+validation:
+  high_missing: 0.30
+  iqr_factor: 1.5
+  min_model_rows: 10
+  contamination: 0.05
+  rules: {}
+llm:
+  enabled: false
+  model: llama3.2

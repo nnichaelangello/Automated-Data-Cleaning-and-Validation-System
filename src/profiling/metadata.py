@@ -19,7 +19,8 @@ def load_config(path=DEFAULT_CONFIG):
     with Path(path).open(encoding="utf-8-sig") as stream:
         settings = yaml.safe_load(stream)
     keys = {"category_ratio", "semantic_ratio", "missing_tokens", "date_formats"}
-    if not isinstance(settings, dict) or set(settings) != keys:
+    sections = {"cleaning", "validation", "llm"}
+    if not isinstance(settings, dict) or not keys.issubset(settings) or set(settings) - keys - sections:
         raise ValueError("Periksa empat parameter wajib dalam konfigurasi.")
     for key in ("category_ratio", "semantic_ratio"):
         value = settings[key]
@@ -95,7 +96,7 @@ def infer_column(values, settings):
     return {"type": kind, "semantic": semantic, "missing": missing, "type_counts": dict(types)}
 
 
-def extract_metadata(path, settings, delimiter=","):
+def read_table(path, delimiter=","):
     if len(delimiter) != 1 or delimiter in '\r\n"\0':
         raise ValueError("Delimiter harus satu karakter pemisah CSV.")
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
@@ -103,20 +104,26 @@ def extract_metadata(path, settings, delimiter=","):
         names = [name.strip() for name in next(reader, [])]
         if not names or not all(names) or len(set(names)) != len(names):
             raise ValueError("CSV memerlukan header unik dengan nama kolom terisi.")
-        columns = [[] for name in names]
-        row_count = 0
+        rows = []
         for row in reader:
             if not row:
                 continue
-            if len(row) != len(columns):
+            if len(row) != len(names):
                 raise ValueError(f"Jumlah sel tidak sesuai header pada baris {reader.line_num}.")
-            for column, value in zip(columns, row):
-                column.append(value)
-            row_count += 1
+            rows.append(row)
+    return names, rows
+
+
+def table_metadata(names, rows, settings):
     return {
-        "row_count": row_count,
+        "row_count": len(rows),
         "columns": [
-            {"name": name, **infer_column(column, settings)}
-            for name, column in zip(names, columns)
+            {"name": name, **infer_column((row[index] for row in rows), settings)}
+            for index, name in enumerate(names)
         ],
     }
+
+
+def extract_metadata(path, settings, delimiter=","):
+    names, rows = read_table(path, delimiter)
+    return table_metadata(names, rows, settings)

@@ -1,44 +1,52 @@
 import argparse
 import csv
-import json
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 import yaml
 
-from src.profiling.metadata import DEFAULT_CONFIG, extract_metadata, load_config
-
-
-def write_report(path, report):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as stream:
-            temporary = Path(stream.name)
-            json.dump(report, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-        temporary.replace(path)
-    finally:
-        if temporary:
-            temporary.unlink(missing_ok=True)
+from src.orchestrator.runner import run_pipeline
+from src.profiling.metadata import DEFAULT_CONFIG
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Ekstraksi metadata kolom CSV.")
-    parser.add_argument("--input", type=Path, required=True, help="Lokasi dataset CSV")
-    parser.add_argument("--output", type=Path, default=Path("outputs"), help="Folder laporan")
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="Konfigurasi YAML")
-    parser.add_argument("--delimiter", default=",", help="Pemisah kolom CSV")
+    parser = argparse.ArgumentParser(
+        description="Profiling, cleaning dan validasi dataset CSV."
+    )
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--input", type=Path, help="Lokasi dataset CSV")
+    mode.add_argument("--studio", action="store_true", help="Jalankan antarmuka lokal")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--output", type=Path, default=Path("outputs"), help="Folder hasil"
+    )
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--delimiter", default=",")
+    parser.add_argument(
+        "--imputation", choices=("median", "mean", "most_frequent", "knn", "iterative")
+    )
+    parser.add_argument(
+        "--baseline", type=Path, help="Profil sebelumnya untuk deteksi drift"
+    )
+    parser.add_argument("--with-llm-summary", action="store_true")
     args = parser.parse_args()
-    target = args.output / "metadata_report.json"
     try:
-        if target.resolve() in (args.input.resolve(), args.config.resolve()):
-            raise ValueError("Lokasi laporan bertabrakan dengan file masukan.")
-        report = extract_metadata(args.input, load_config(args.config), args.delimiter)
-        write_report(target, report)
+        if args.studio:
+            from src.orchestrator.studio import serve
+
+            serve(args.port, args.config)
+            return
+        run_pipeline(
+            args.input,
+            args.output,
+            args.config,
+            args.delimiter,
+            args.imputation,
+            args.with_llm_summary,
+            args.baseline,
+        )
     except (OSError, ValueError, csv.Error, yaml.YAMLError) as error:
         parser.exit(2, f"Gagal: {error}\n")
-    print(target)
+    print(args.output / "validation_report.json")
 
 
 if __name__ == "__main__":

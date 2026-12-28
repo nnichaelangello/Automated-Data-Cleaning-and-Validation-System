@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f8fb" />
+    <link rel="icon" href="data:," />
+    <title>Forma — Data Studio</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <script defer src="/studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <a class="brand" href="/" aria-label="Forma Data Studio"
+          ><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span
+          >Forma<span class="brand-sub">Data Studio</span></a
+        >
+        <nav>
+          <button class="navitem current" id="workspace">Workspace</button
+          ><button class="navitem" id="history">Riwayat</button>
+        </nav>
+        <span class="local"><b></b> Sesi lokal</span>
+      </div>
+    </header>
+    <main>
+      <section id="home">
+        <div class="hero">
+          <div class="hero-text">
+            <span class="eyebrow">DATA QUALITY STUDIO</span>
+            <h1>Data yang lebih<br /><em>jernih.</em></h1>
+            <p>
+              Dari CSV mentah ke dataset bersih. Periksa kualitas, telusuri
+              anomali, dan unduh hasil dalam satu alur.
+            </p>
+            <button class="hero-link" id="start">
+              Mulai analisis <span>↓</span>
+            </button>
+          </div>
+          <div class="sculpture" aria-hidden="true">
+            <div class="halo"></div>
+            <div class="sheets"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">WORKSPACE</span>
+            <h2>Analisis baru</h2>
+          </div>
+        </div>
+        <div class="work-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div class="symbol lilac">⇧</div>
+              <div>
+                <h3>Impor dataset</h3>
+                <p>File CSV dari perangkat Anda</p>
+              </div>
+            </div>
+            <div id="drop" class="drop">
+              <span class="file-icon" aria-hidden="true">CSV</span
+              ><strong id="fileName">Tarik file CSV ke sini</strong
+              ><span id="fileHint">UTF-8 · Maksimal 4 MiB</span
+              ><button class="secondary" id="pick">Pilih file</button
+              ><input type="file" id="file" accept=".csv,text/csv" hidden />
+            </div>
+            <div class="settings">
+              <label
+                >Pemisah<select id="delimiter">
+                  <option value=",">Koma (,)</option>
+                  <option value=";">Titik koma (;)</option>
+                  <option value="tab">Tab</option>
+                </select></label
+              ><label
+                >Imputasi numerik<select id="method">
+                  <option value="median">Median</option>
+                  <option value="mean">Rata-rata</option>
+                  <option value="most_frequent">Modus</option>
+                  <option value="knn">KNN</option>
+                  <option value="iterative">Regresi iteratif</option>
+                </select></label
+              >
+            </div>
+            <button class="primary wide" id="run" disabled>
+              Analisis dataset <span>→</span>
+            </button>
+          </article>
+          <article class="panel sample-panel">
+            <div class="panel-head">
+              <div class="symbol mint">▦</div>
+              <div>
+                <h3>Coba contoh</h3>
+                <p>Jalankan pipeline dengan data sintetis</p>
+              </div>
+            </div>
+            <div class="examples" id="examples"></div>
+          </article>
+        </div>
+      </section>
+      <section id="results" hidden>
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">HASIL ANALISIS</span>
+            <h2 id="resultTitle"></h2>
+          </div>
+          <a class="primary" id="download">Unduh laporan ZIP ↓</a>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <div class="report panel">
+          <div class="tabs" id="tabs" aria-label="Bagian laporan"></div>
+          <div id="detail"></div>
+        </div>
+      </section>
+      <section id="past" hidden>
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">SESI LOKAL</span>
+            <h1>Riwayat analisis</h1>
+            <p>Sepuluh analisis terakhir selama server aktif.</p>
+          </div>
+        </div>
+        <div class="panel" id="historyList"></div>
+      </section>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </main>
+    <footer>
+      <span>Forma Data Studio</span><span>CadetX · Data Quality Pipeline</span>
+    </footer>
+  </body>
+</html>
