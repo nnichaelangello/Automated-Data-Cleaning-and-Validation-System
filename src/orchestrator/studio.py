@@ -14,11 +14,16 @@ from urllib.parse import parse_qs, urlsplit
 import yaml
 
 from src.orchestrator.runner import FILES, run_pipeline
+from src.workflow import api as workflow_api
 
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = {
-    "": ("index.html", "text/html"),
+    "": ("workflow.html", "text/html"),
+    "workflow": ("workflow.html", "text/html"),
+    "quality": ("index.html", "text/html"),
+    "workflow.js": ("workflow.js", "text/javascript"),
+    "workflow.css": ("workflow.css", "text/css"),
     "studio.css": ("studio.css", "text/css"),
     "studio.js": ("studio.js", "text/javascript"),
 }
@@ -69,6 +74,8 @@ class Studio(BaseHTTPRequestHandler):
             name, mime = ASSETS[path]
             self.reply((ROOT / "web" / name).read_bytes(), mime + "; charset=utf-8")
             return
+        if workflow_api.get_result(self, path):
+            return
         if path == "api/history":
             self.json_reply(
                 [item["overview"] for item in reversed(self.server.runs.values())]
@@ -98,6 +105,9 @@ class Studio(BaseHTTPRequestHandler):
         if not self.local_request():
             return
         url = urlsplit(self.path)
+        if url.path in ("/api/dataset", "/api/sheets", "/api/check", "/api/workflow"):
+            workflow_api.handle(self, url.path, parse_qs(url.query))
+            return
         if (
             url.path != "/api/run"
             or self.headers.get_content_type() != "application/octet-stream"
@@ -187,6 +197,7 @@ def serve(port, config):
         server.storage = Path(directory)
         server.config_path = config
         server.runs = {}
+        workflow_api.initialize(server)
         print(f"Forma Data Studio · http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

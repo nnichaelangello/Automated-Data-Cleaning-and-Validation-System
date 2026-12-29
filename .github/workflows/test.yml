@@ -9,7 +9,15 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - run: python -m playwright install --with-deps chromium
+      - name: Uji Workflow Studio di browser
+        run: |
+          python pipeline.py --studio &
+          studio_pid=$!
+          trap 'kill "$studio_pid"' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8765/api/catalog -o /dev/null
+          python tests/browser_workflow.py --channel chromium
       - run: docker build -t cadetx-pipeline .
       - run: docker run --rm cadetx-pipeline --input data/test_datasets/logistics.csv

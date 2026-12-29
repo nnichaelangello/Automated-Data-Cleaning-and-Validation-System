@@ -1,8 +1,10 @@
 # Forma Data Studio
 
-Automated Data Cleaning & Validation System untuk CadetX Virtual Work Experience Program. Forma memproses CSV lokal melalui profiling, cleaning, validasi berbasis aturan dan deteksi anomali. Aplikasi menyediakan Studio berbasis HTML/CSS/JavaScript dan CLI Python. Keduanya memakai engine yang sama.
+Platform analisis data lokal tanpa kode untuk CadetX. Halaman utama Workflow Studio menyediakan impor CSV/Excel, eksplorasi data, preprocessing per kolom, pemodelan dan evaluasi. Menu Data Quality menyediakan audit kualitas otomatis. Antarmuka dibangun dengan HTML, CSS, dan JavaScript. CLI Python tetap tersedia untuk audit batch.
 
-![Tampilan desktop Forma Data Studio](docs/studio.png)
+[Panduan Workflow Studio dan katalog metode](docs/workflow.md)
+
+![Tampilan desktop Workflow Studio](docs/workflow.png)
 
 ## Mulai di Windows
 
@@ -14,7 +16,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe pipeline.py --studio
 ```
 
-Buka [Forma Data Studio](http://127.0.0.1:8765). Pilih contoh **Logistik** untuk melihat imputasi, penghapusan duplikat dan deteksi anomali dalam satu analisis. Studio juga menerima drag-and-drop CSV UTF-8 hingga 4 MiB. Unduh ZIP untuk menyimpan hasil sebelum menutup server. Studio menyimpan sepuluh analisis terakhir di direktori temporer sesi. Gunakan Ctrl+C untuk menutup server. Opsi `--port` memilih port lain.
+Buka [Workflow Studio](http://127.0.0.1:8765). Pilih **Iris** untuk klasifikasi atau **Diabetes** untuk regresi. Untuk audit otomatis, buka [Data Quality](http://127.0.0.1:8765/quality) dan pilih contoh **Logistik** untuk melihat imputasi, penghapusan duplikat dan deteksi anomali dalam satu analisis. Halaman Data Quality juga menerima drag-and-drop CSV UTF-8 hingga 4 MiB. Workflow Studio menerima CSV/XLSX/XLS hingga 8 MiB. Unduh ZIP untuk menyimpan hasil sebelum menutup server. Studio menyimpan sepuluh analisis terakhir di direktori temporer sesi. Gunakan Ctrl+C untuk menutup server. Opsi `--port` memilih port lain.
 
 Pada Linux/macOS gunakan `.venv/bin/python`. Dalam venv aktif, perintah berikut berlaku di semua platform.
 

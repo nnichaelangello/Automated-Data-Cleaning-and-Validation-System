@@ -2,7 +2,7 @@
 
 ## 1. Dari file mentah ke hasil
 
-Jalankan Studio lalu klik **Logistik**. Dataset sintetis berisi 14 record dengan kode pengiriman, jarak, waktu, hub, dan tanggal. Tab Ringkasan menunjukkan perubahan dari 14 menjadi 13 baris dan dari satu sel kosong menjadi nol. Tab Data bersih menampilkan contoh record dan menyediakan unduhan CSV.
+Jalankan Studio, buka menu Data Quality, lalu klik **Logistik**. Dataset sintetis berisi 14 record dengan kode pengiriman, jarak, waktu, hub, dan tanggal. Tab Ringkasan menunjukkan perubahan dari 14 menjadi 13 baris dan dari satu sel kosong menjadi nol. Tab Data bersih menampilkan contoh record dan menyediakan unduhan CSV.
 
 ## 2. Telusuri perubahan
 

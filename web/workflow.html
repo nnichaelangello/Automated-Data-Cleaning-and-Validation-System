@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Forma — Workflow Studio</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/workflow.css" />
+    <script defer src="/workflow.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <a class="brand" href="/"
+          ><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span
+          >Forma<span class="brand-sub">Workflow Studio</span></a
+        >
+        <nav>
+          <a class="navitem current" href="/">Workflow</a
+          ><a class="navitem" href="/quality">Data Quality</a>
+        </nav>
+        <span class="local"><b></b>Sesi lokal</span>
+      </div>
+    </header>
+    <main class="shell">
+      <aside>
+        <div class="rail-head">
+          <strong>Pipeline</strong
+          ><button id="save" class="mini" disabled>Simpan resep ↓</button>
+        </div>
+        <div id="steps" aria-label="Tahapan workflow"></div>
+        <div class="rail-bottom">
+          <button class="secondary" id="load" disabled>Muat resep JSON</button
+          ><input id="recipeFile" type="file" accept=".json" hidden />
+        </div>
+      </aside>
+      <div class="desk">
+        <section class="intro">
+          <div>
+            <span class="eyebrow">WORKFLOW STUDIO</span>
+            <h1>Ruang analisis.</h1>
+            <p id="subtitle">
+              Susun analisis dari dataset Anda, dari eksplorasi hingga evaluasi
+              model.
+            </p>
+          </div>
+          <div class="tile-art" aria-hidden="true"><i></i><i></i><i></i></div>
+        </section>
+        <section class="pane" id="pane0">
+          <div class="heading">
+            <div>
+              <h2>Sumber data</h2>
+              <p>Impor tabel atau mulai dengan dataset contoh.</p>
+            </div>
+          </div>
+          <div id="uploadZone" class="upload">
+            <div class="upload-mark" aria-hidden="true">⇧</div>
+            <strong>Pilih atau tarik dataset ke sini</strong
+            ><small>CSV, XLSX, XLS · Maksimal 8 MiB</small
+            ><button id="choose" class="primary">Pilih dataset</button
+            ><input
+              type="file"
+              accept=".csv,.xls,.xlsx"
+              id="fileInput"
+              hidden
+            />
+          </div>
+          <div class="inline">
+            <label
+              >Pemisah CSV<select id="sep">
+                <option value="auto">Deteksi otomatis</option>
+                <option value=",">Koma</option>
+                <option value=";">Titik koma</option>
+                <option value="tab">Tab</option>
+                <option value="|">Pipa</option>
+              </select></label
+            ><label id="sheetLabel" hidden
+              >Worksheet<select id="sheet"></select
+            ></label>
+          </div>
+          <div class="samples">
+            <button id="iris" class="sample">
+              <b>✿</b
+              ><span
+                ><strong>Iris</strong
+                ><small>150 baris · klasifikasi</small></span
+              ><i>↗</i></button
+            ><button id="diabetes" class="sample">
+              <b>∿</b
+              ><span
+                ><strong>Diabetes</strong
+                ><small>442 baris · regresi</small></span
+              ><i>↗</i>
+            </button>
+          </div>
+          <div id="schema"></div>
+          <details id="filterPanel" hidden>
+            <summary>Filter baris sebelum analisis</summary>
+            <div class="fields" id="filterFields"></div>
+            <button class="secondary" id="addFilter">Tambah kondisi</button>
+            <div id="filterList"></div>
+          </details>
+        </section>
+        <section class="pane" id="pane1" hidden>
+          <div class="heading">
+            <div>
+              <h2>Eksplorasi data</h2>
+              <p>
+                Pilih grafik untuk data sumber. Statistik per kolom selalu
+                disertakan.
+              </p>
+            </div>
+          </div>
+          <div class="inline" id="plotFields"></div>
+          <button class="secondary" id="addPlot">Tambah grafik</button>
+          <div id="plotList"></div>
+        </section>
+        <section class="pane" id="pane2" hidden>
+          <div class="heading">
+            <div>
+              <h2>Preprocessing</h2>
+              <p>
+                Pilih fitur masukan dan tentukan cara mengolah setiap tipe data.
+              </p>
+            </div>
+          </div>
+          <h3>Fitur masukan</h3>
+          <div class="chips" id="features"></div>
+          <div class="switches">
+            <label
+              ><input type="checkbox" id="dedup" />Hapus duplikat pada kolom
+              terpilih</label
+            ><label
+              ><input type="checkbox" id="dropna" />Buang baris dengan fitur
+              kosong</label
+            >
+          </div>
+          <div class="fields" id="prep"></div>
+          <details>
+            <summary>Pengaturan per kolom</summary>
+            <div id="custom" class="fields"></div>
+          </details>
+          <div class="inline" id="reduction"></div>
+        </section>
+        <section class="pane" id="pane3" hidden>
+          <div class="heading">
+            <div>
+              <h2>Model &amp; evaluasi</h2>
+              <p>
+                Pilih tugas dan target. Untuk eksplorasi saja, jalankan workflow
+                tanpa model.
+              </p>
+            </div>
+          </div>
+          <div class="fields" id="modelFields"></div>
+          <div id="compare"></div>
+          <p id="modelNote"></p>
+        </section>
+        <section class="pane" id="pane4" hidden>
+          <div class="heading">
+            <div>
+              <h2>Hasil workflow</h2>
+              <p id="resultHint">
+                Jalankan workflow untuk melihat statistik, grafik, dan hasil
+                transformasi.
+              </p>
+            </div>
+            <a id="zip" class="primary" hidden>Unduh ZIP ↓</a>
+          </div>
+          <div id="resultBody"></div>
+        </section>
+        <div class="command">
+          <div>
+            <strong id="checkTitle">Menunggu dataset</strong>
+            <p id="checkText" role="status" aria-live="polite">
+              Pilih sumber data untuk mengaktifkan tahapan berikutnya.
+            </p>
+          </div>
+          <button class="secondary" id="next" disabled>Lanjut →</button
+          ><button class="primary" id="execute" disabled>
+            Jalankan workflow
+          </button>
+        </div>
+        <p id="notice" role="alert"></p>
+      </div>
+    </main>
+  </body>
+</html>

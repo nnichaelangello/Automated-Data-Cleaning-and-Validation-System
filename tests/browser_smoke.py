@@ -13,7 +13,7 @@ def verify(url, channel, directory):
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(url)
+        page.goto(url.rstrip("/") + "/quality")
         expect(page.get_by_role("heading", name="Analisis baru")).to_be_visible()
         directory.mkdir(exist_ok=True, parents=True)
         page.screenshot(path=str(directory / "workspace.png"), full_page=True)
